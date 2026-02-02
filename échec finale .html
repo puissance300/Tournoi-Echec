@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tournoi d'Échecs IUT Douala</title>
+<style>
+  /* RESET & TYPO */
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; }
+  body {
+    min-height:100vh;
+    background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/...'); /* ton image base64 */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color:#fff;
+  }
+
+  /* CONTAINER FORMULAIRE */
+  .container {
+    background: rgba(101, 67, 33, 0.85); /* marron semi-transparent */
+    padding: 25px;
+    border-radius: 20px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+    text-align: center;
+  }
+
+  h1 { font-size: 1.8rem; margin-bottom: 15px; color:#ffd700; text-shadow: 1px 1px 4px #000;}
+  h2 { margin-bottom: 20px; color:#ffdd99;}
+
+  /* FORMULAIRE */
+  form { display: grid; gap: 15px; }
+  input, select, button {
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 1rem;
+  }
+  input, select { width: 100%; }
+  button { background: linear-gradient(45deg,#8b4513,#cd853f); color:#fff; font-weight:bold; cursor:pointer; }
+
+  /* RADIO */
+  .radio-group { display:flex; justify-content: center; gap: 20px; }
+  .radio-group label { display:flex; align-items:center; gap:5px; font-weight:bold; }
+
+  /* PION CENTRÉ 3D */
+  .chess { font-size:80px; margin: 20px auto; display:block; transform-style: preserve-3d; animation: spin3d 5s linear infinite; }
+  @keyframes spin3d { from{ transform:rotateY(0deg); } to{ transform:rotateY(360deg); } }
+
+  /* CLASSEMENT */
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { padding: 10px; border: 1px solid #a0522d; text-align:center; color:#fff; }
+  th { background: #8b4513; }
+  tr:nth-child(odd){ background: rgba(160,82,45,0.4); }
+  tr:nth-child(even){ background: rgba(205,133,63,0.4); }
+  .top1{background: gold !important;}
+  .top2{background: silver !important;}
+  .top3{background: #cd7f32 !important;}
+
+  /* RESPONSIVE MOBILE */
+  @media(max-width:480px){ .chess{ font-size:60px; } h1{ font-size:1.5rem; } h2{ font-size:1.2rem; } }
+</style>
+  <link rel="stylesheet" href="échec finale 2.css">
+</head>
+<body>
+
+<h1>Tournoi d'Échecs – IUT Douala</h1>
+<div class="chess">♟️</div>
+
+<div class="container" id="inscription">
+  <h2>Inscription</h2>
+  <form id="form">
+    <input type="text" id="nom" placeholder="Nom" required>
+    <input type="text" id="prenom" placeholder="Prénom" required>
+    <select id="filiere" required>
+      <option value="">Sélectionnez la filière</option>
+      <option>Génie Informatique</option>
+      <option>Génie Logiciel</option>
+      <option>Génie Réseaux & Télécoms</option>
+      <option>Génie Civil</option>
+      <option>Génie Électrique</option>
+      <option>Génie Mécanique</option>
+      <option>Maintenance Industrielle</option>
+      <option>Gestion des Entreprises</option>
+      <option>Comptabilité & Finance</option>
+      <option>Marketing</option>
+      <option>Logistique & Transport</option>
+    </select>
+    <select id="niveau" required>
+      <option value="">Niveau</option>
+      <option>Niveau I</option>
+      <option>Niveau II</option>
+      <option>Licence Professionnelle</option>
+    </select>
+    <div class="radio-group">
+      <label><input type="radio" name="type" value="FI" required> FI</label>
+      <label><input type="radio" name="type" value="FA"> FA</label>
+    </div>
+    <input type="password" id="password" placeholder="Mot de passe" required>
+    <button type="submit">S'inscrire</button>
+  </form>
+</div>
+
+<div class="container" id="classement" style="display:none;">
+  <h2>Classement Provisoire</h2>
+  <table id="tableau">
+    <thead>
+      <tr><th>Position</th><th>Nom</th><th>Prénom</th><th>Phase</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  const joueurs = [];
+  const tableau = document.querySelector("#tableau tbody");
+
+  document.getElementById("form").addEventListener("submit", e=>{
+    e.preventDefault();
+    const nom = document.getElementById("nom").value;
+    const prenom = document.getElementById("prenom").value;
+    const niveau = document.getElementById("niveau").value;
+    const filiere = document.getElementById("filiere").value;
+    const type = document.querySelector('input[name="type"]:checked').value;
+    const pwd = document.getElementById("password").value;
+
+    joueurs.push({nom, prenom, niveau, filiere, type, pwd, phase:"Poule"});
+
+    // Trier par ordre alphabétique pour l'instant
+    joueurs.sort((a,b)=>a.nom.localeCompare(b.nom));
+
+    // Affichage classement
+    tableau.innerHTML="";
+    joueurs.forEach((j,i)=>{
+      const tr = document.createElement("tr");
+      if(i==0) tr.classList.add("top1");
+      else if(i==1) tr.classList.add("top2");
+      else if(i==2) tr.classList.add("top3");
+      tr.innerHTML=`<td>${i+1}</td><td>${j.nom}</td><td>${j.prenom}</td><td>${j.phase}</td>`;
+      tableau.appendChild(tr);
+    });
+
+    document.getElementById("inscription").style.display="none";
+    document.getElementById("classement").style.display="block";
+  });
+</script>
+
+</body>
+</html>
